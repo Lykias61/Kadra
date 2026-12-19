@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kadra — Metinle görüntü düzenleme</title>
+<link rel="stylesheet" href="src/arayuz.css">
+</head><body>
+<header><div class="shell bar"><a class="brand" href="./index.html" aria-label="Kadra başlangıç"><span class="brand-icon" data-icon="aperture"></span>Kadra<span class="brand-dot">.</span></a>
+<div class="top-actions"><button id="help" class="plain"><i data-icon="book"></i>Komut rehberi</button><button class="dark" id="export" disabled><i data-icon="download"></i>PNG indir</button></div></div></header>
+<main class="shell">
+<div class="intro"><div><h1>Görüntü atölyesi<span>.</span></h1><p>Bir görüntü seçin ve yapmak istediğiniz düzenlemeyi Türkçe yazın.</p></div><span class="local"><b></b>Yerel çalışma alanı</span></div>
+<div class="work">
+<section class="panel preview" aria-label="Görüntü önizlemesi">
+<div class="panelbar"><h2><i data-icon="image"></i>Önizleme</h2><button id="upload" class="outline" aria-haspopup="dialog" aria-controls="imagePicker"><i data-icon="upload"></i>Görüntü yükle</button><input hidden id="file" type="file" accept="image/png,image/jpeg,image/webp"></div>
+<div class="stage" id="stage"><canvas id="picture" aria-label="Görüntü önizlemesi"></canvas></div>
+<div class="metadata"><strong id="filename">Görüntü yükleniyor…</strong><span id="dimensions"></span></div>
+<div class="viewbar"><div class="tabs" aria-label="Görünüm"><button data-mode="result" aria-pressed="true">Sonuç</button><button data-mode="original" aria-pressed="false">Özgün</button><button data-mode="compare" aria-pressed="false">Karşılaştır</button></div><span class="rgb">RGB / 8 bit</span></div>
+<div class="sliderrow" hidden id="sliderrow"><label for="split">Özgün</label><input type="range" id="split" min="0" max="100" value="50" aria-label="Özgün ve sonuç arasındaki sınır"><span>Sonuç</span></div>
+</section>
+<div class="rail"><section class="panel compose"><div class="sectionhead"><div class="glyph"><i data-icon="terminal"></i></div><h2>Metin komutu</h2></div>
+<label for="command">Nasıl düzenleyelim?</label><textarea id="command" rows="3" maxlength="400" placeholder="Örn. Kırmızı alanları maviye çevir"></textarea>
+<div class="presets"><h3>İşlem ayarları</h3><div id="presets"></div></div>
+<div id="colorSettings" class="settings" hidden>
+  <div class="colorfields">
+    <label>Kaynak renk<span><input id="sourceSwatch" type="color" value="#ff0000" aria-label="Kaynak renk seçici"><input id="sourceText" type="text" list="sourceNames" value="Kırmızı" aria-label="Kaynak renk adı veya kodu"></span></label>
+    <label>Hedef renk<span><input id="targetSwatch" type="color" value="#0040ff" aria-label="Hedef renk seçici"><input id="targetText" type="text" list="targetNames" value="mavi" aria-label="Hedef renk adı veya kodu"></span></label>
+  </div>
+  <button type="button" id="sampleColor" class="outline" aria-pressed="false">Görüntüden kaynak seç</button>
+  <label class="shade-option" hidden id="shadeOption"><input type="checkbox" id="keepLight"> Özel renkte gölgeleri koru</label>
+  <small>Renk adını veya HEX/RGB kodunu girin. Renk kutusu tüm tonları açar.</small>
+  <datalist id="sourceNames"><option value="Tüm görüntü"></option></datalist><datalist id="targetNames"></datalist>
+</div>
+<div id="contrastSettings" class="settings" hidden><label for="contrastMode">Kontrast ayarı</label><select id="contrastMode"><option value="relative">Yüzde değişimi</option><option value="level">Seviye · %100 nötr</option></select><input id="contrastValue" aria-label="Kontrast yüzdesi" type="number" min="-100" step="any" value="25" required><small id="contrastHint">Artırmak için pozitif, azaltmak için negatif değer girin.</small></div>
+<div id="clusterSettings" class="settings" hidden><label for="clusterValue">Küme sayısı (K)</label><input id="clusterValue" type="number" min="1" max="4096" step="1" value="5" required><small>1–4096 arasında bir tam sayı seçin.</small></div>
+<button class="accent" id="apply"><i data-icon="spark"></i>Komutu uygula<i class="end" data-icon="arrow"></i></button>
+<p id="feedback" role="status" aria-live="polite" hidden></p>
+</section>
+<section class="panel history"><div class="historyhead"><h2><i data-icon="history"></i>İşlem geçmişi</h2><div><button class="iconbtn" id="undo" aria-label="Geri al" title="Geri al"><i data-icon="undo"></i></button><button class="iconbtn" id="redo" aria-label="Yinele" title="Yinele"><i data-icon="redo"></i></button></div></div><div id="history"></div></section></div>
+</div>
+<section class="samples"><div class="samples-heading"><h2>Örnek görüntüler</h2><span>Başlamak için birini seçin</span></div><div id="samples"></div></section>
+</main>
+<dialog id="imagePicker" aria-labelledby="pickerTitle">
+  <div class="dialoghead"><h2 id="pickerTitle">Görüntü yükle</h2><button id="closePicker" class="iconbtn" aria-label="Pencereyi kapat"><i data-icon="close"></i></button></div>
+  <div class="picker-body">
+    <video id="cameraPreview" autoplay muted playsinline hidden aria-label="Canlı kamera önizlemesi"></video>
+    <p id="cameraStatus" role="status" aria-live="polite"></p>
+    <div class="picker-actions">
+      <button id="chooseFile" class="outline"><i data-icon="upload"></i>Dosyadan seç</button>
+      <button id="startCamera" class="dark"><i data-icon="camera"></i>Kamerayı aç</button>
+      <button id="takePhoto" class="dark" disabled hidden><i data-icon="camera"></i>Fotoğrafı çek ve kullan</button>
+    </div>
+  </div>
+</dialog>
+<dialog id="guide"><div class="dialoghead"><h2>Komut rehberi</h2><button id="closeGuide" class="iconbtn" aria-label="Rehberi kapat"><i data-icon="close"></i></button></div><div class="dialogbody"><p>Bir örneği seçerek komut kutusuna aktarabilirsiniz. En fazla altı işlemi “ardından” ile bağlayabilirsiniz.</p><div id="guideRows"></div><p class="credit">Örnek fotoğraflar scikit-image koleksiyonundandır. Kahve fincanı Rachel Michetti (CC0), astronot portresi NASA (kamu malı), kedi portresi Stefan van der Walt (CC0).</p></div></dialog>
+<script src="src/ornekler.js"></script><script src="src/komut.js"></script><script src="src/isleme.js"></script><script src="src/kamera.js"></script><script src="src/arayuz.js"></script>
+</body></html>

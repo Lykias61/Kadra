@@ -1,0 +1,12 @@
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+.env
+.env.*
+~$*
+Kadra_Proje_*.docx
+Kadra_Proje_*.pdf
+Kadra_Proje_*.pptx
+Kadra_Teslim.zip
+BASLANGIC.md
